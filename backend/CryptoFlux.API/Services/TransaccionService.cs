@@ -39,7 +39,7 @@ public class TransaccionService : ITransaccionService
 
     public async Task<TransaccionResponseDto> CreateAsync(TransaccionRequestDto dto)
     {
-        Validar(dto);
+        Validar(dto.CryptoCode, dto.Action, dto.CryptoAmount, dto.DateTime);
 
         if (dto.Action == "sale")
         {
@@ -70,18 +70,18 @@ public class TransaccionService : ITransaccionService
         return ToDto(transaccion);
     }
 
-    public async Task<bool> UpdateAsync(int id, TransaccionRequestDto dto)
+    public async Task<bool> UpdateAsync(int id, TransaccionUpdateDto dto)
     {
-        Validar(dto);
-
         var transaccion = await _context.Transacciones.FindAsync(id);
         if (transaccion == null) return false;
 
-        transaccion.CryptoCode = dto.CryptoCode;
-        transaccion.Action = dto.Action;
-        transaccion.CryptoAmount = dto.CryptoAmount;
-        transaccion.Money = dto.Money;
-        transaccion.DateTime = dto.DateTime;
+        transaccion.CryptoCode = dto.CryptoCode ?? transaccion.CryptoCode;
+        transaccion.Action = dto.Action ?? transaccion.Action;
+        transaccion.CryptoAmount = dto.CryptoAmount ?? transaccion.CryptoAmount;
+        transaccion.Money = dto.Money ?? transaccion.Money;
+        transaccion.DateTime = dto.DateTime ?? transaccion.DateTime;
+
+        Validar(transaccion.CryptoCode, transaccion.Action, transaccion.CryptoAmount, transaccion.DateTime);
 
         await _context.SaveChangesAsync();
         return true;
@@ -97,18 +97,18 @@ public class TransaccionService : ITransaccionService
         return true;
     }
 
-    private static void Validar(TransaccionRequestDto dto)
+    private static void Validar(string cryptoCode, string action, decimal cryptoAmount, DateTime dateTime)
     {
-        if (!CriptosValidas.Contains(dto.CryptoCode))
+        if (!CriptosValidas.Contains(cryptoCode))
             throw new InvalidOperationException("La criptomoneda no es valida.");
 
-        if (!AccionesValidas.Contains(dto.Action))
+        if (!AccionesValidas.Contains(action))
             throw new InvalidOperationException("La accion debe ser purchase o sale.");
 
-        if (dto.CryptoAmount <= 0)
+        if (cryptoAmount <= 0)
             throw new InvalidOperationException("La cantidad debe ser mayor a 0.");
 
-        if (dto.DateTime == default)
+        if (dateTime == default)
             throw new InvalidOperationException("La fecha es obligatoria.");
     }
 

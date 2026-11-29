@@ -45,7 +45,7 @@ public class TransaccionesController : ControllerBase
     }
 
     [HttpPatch("{id}")]
-    public async Task<IActionResult> Update(int id, [FromBody] TransaccionRequestDto dto)
+    public async Task<IActionResult> Update(int id, [FromBody] TransaccionUpdateDto dto)
     {
         try
         {
