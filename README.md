@@ -17,8 +17,15 @@ Sistema de gestion de cartera de criptomonedas.
 ### Backend
 
 1. Abrir la solucion `backend/CryptoFlux.sln` en Visual Studio 2022
-2. Ejecutar el proyecto con F5
-3. Swagger disponible en: `https://localhost:7212/swagger`
+2. En `backend/CryptoFlux.API/appsettings.json`, cambiar `Server=LUQUE\\SQLEXPRESS` por el nombre del servidor SQL Server de tu PC
+3. Crear la base de datos desde la Consola del Administrador de Paquetes:
+
+```
+Update-Database
+```
+
+4. Ejecutar el proyecto con F5
+5. Swagger disponible en: `https://localhost:7212/swagger`
 
 ### Frontend
 
