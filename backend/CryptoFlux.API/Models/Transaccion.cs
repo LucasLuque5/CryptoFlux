@@ -19,5 +19,7 @@ namespace CryptoFlux.API.Models
         public decimal Money { get; set; }
         [Required]
         public DateTime DateTime { get; set; }
+
+        public int ClienteId { get; set; }
     }
 }

@@ -10,6 +10,7 @@
 
     <div class="links">
       <RouterLink to="/" class="nav-link">Inicio</RouterLink>
+      <RouterLink to="/clientes/nuevo" class="nav-link">Nuevo Cliente</RouterLink>
       <RouterLink to="/compra" class="nav-link">Compra</RouterLink>
       <RouterLink to="/venta" class="nav-link">Venta</RouterLink>
       <RouterLink to="/analisis" class="nav-link">Analisis</RouterLink>

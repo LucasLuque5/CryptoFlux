@@ -16,11 +16,11 @@ public class CarteraController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<CarteraResponseDto>> ObtenerCartera()
+    public async Task<ActionResult<CarteraResponseDto>> ObtenerCartera([FromQuery] int? clienteId)
     {
         try
         {
-            var cartera = await _carteraService.ObtenerCarteraAsync();
+            var cartera = await _carteraService.ObtenerCarteraAsync(clienteId);
             return Ok(cartera);
         }
         catch (Exception ex)

@@ -1,25 +1,46 @@
 <script setup>
-import { transaccionesApi } from '../Services/api.js'
+import { clientesApi, transaccionesApi } from '../Services/api.js'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { formatearFecha, formatearMoneda } from '../utils/formato.js'
 
+const clientes = ref([])
+const clienteId = ref('')
 const transacciones = ref([])
-const cargando = ref(true)
+const buscado = ref(false)
+const cargando = ref(false)
 const error = ref(null)
 const errorBorrado = ref('')
 
 onMounted(async () => {
   try {
-    const response = await transaccionesApi.getAll()
+    const response = await clientesApi.getAll()
+    clientes.value = response.data
+  } catch (e) {
+    error.value = 'Error al cargar los clientes.'
+    console.error(e)
+  }
+})
+
+async function buscar() {
+  if (!clienteId.value) {
+    error.value = 'Selecciona un cliente.'
+    return
+  }
+
+  error.value = null
+  cargando.value = true
+  try {
+    const response = await transaccionesApi.getAll(clienteId.value)
     transacciones.value = response.data
+    buscado.value = true
   } catch (e) {
     error.value = 'Error al cargar las transacciones.'
     console.error(e)
   } finally {
     cargando.value = false
   }
-})
+}
 
 const router = useRouter()
 
@@ -62,6 +83,14 @@ async function confirmarBorrado() {
       <RouterLink to="/compra" class="btn-new">+ Nueva</RouterLink>
     </div>
 
+    <div class="filtro">
+      <select v-model="clienteId">
+        <option value="">Seleccionar cliente</option>
+        <option v-for="cliente in clientes" :key="cliente.id" :value="cliente.id">{{ cliente.nombre }}</option>
+      </select>
+      <button class="btn-primario" @click="buscar">Buscar</button>
+    </div>
+
     <p v-if="errorBorrado" class="mensaje error">{{ errorBorrado }}</p>
 
     <div v-if="cargando" class="state">
@@ -73,9 +102,13 @@ async function confirmarBorrado() {
       <p>{{ error }}</p>
     </div>
 
+    <div v-else-if="!buscado" class="state">
+      <p>Selecciona un cliente y toca Buscar para ver sus movimientos</p>
+    </div>
+
     <div v-else-if="transacciones.length === 0" class="state empty">
-      <p>No hay transacciones registradas</p>
-      <RouterLink to="/compra" class="btn-link">Registrar primera compra</RouterLink>
+      <p>Este cliente no tiene transacciones registradas</p>
+      <RouterLink to="/compra" class="btn-link">Registrar una compra</RouterLink>
     </div>
 
     <div v-else class="table-wrapper">

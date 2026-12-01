@@ -7,17 +7,27 @@ const apiClient = axios.create({
   }
 })
 
-export const transaccionesApi = {
+export const clientesApi = {
   getAll() {
-    return apiClient.get('/transacciones')
+    return apiClient.get('/clientes')
   },
-  
+
+  create(data) {
+    return apiClient.post('/clientes', data)
+  }
+}
+
+export const transaccionesApi = {
+  getAll(clienteId) {
+    return apiClient.get('/transacciones', { params: { clienteId } })
+  },
+
   create(data) {
     return apiClient.post('/transacciones', data)
   },
 
   delete(id) {
-  return apiClient.delete(`/transacciones/${id}`)
+    return apiClient.delete(`/transacciones/${id}`)
   },
 
   getById(id) {
@@ -26,14 +36,11 @@ export const transaccionesApi = {
 
   update(id, data) {
     return apiClient.patch(`/transacciones/${id}`, data)
-  },
-  
-}
-
-export const carteraApi = {
-  obtener() {
-    return apiClient.get('/cartera')
   }
 }
 
-
+export const carteraApi = {
+  obtener(clienteId) {
+    return apiClient.get('/cartera', { params: { clienteId } })
+  }
+}

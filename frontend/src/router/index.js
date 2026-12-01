@@ -6,6 +6,7 @@ import HistorialView from '../views/HistorialView.vue'
 import TransaccionDetalleView from'../views/TransaccionDetalleView.vue'
 import TransaccionEditarView from '../views/TransaccionEditarView.vue'
 import AnalisisView from '../views/AnalisisView.vue'
+import NuevoClienteView from '../views/NuevoClienteView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +15,11 @@ const router = createRouter({
     path: '/',
     name: 'Home',
     component: HomeView
+  },
+  {
+    path: '/clientes/nuevo',
+    name: 'NuevoCliente',
+    component: NuevoClienteView
   },
   {
     path: '/compra',

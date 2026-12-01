@@ -41,11 +41,12 @@ npm run dev
 
 ## Funcionalidades
 
-- Registrar compras de criptomonedas (cotizacion automatica via CriptoYa)
-- Registrar ventas de criptomonedas (cotizacion automatica + validacion de saldo)
-- Historial de movimientos
+- Alta de clientes (nombre y email)
+- Registrar compras de criptomonedas para un cliente (cotizacion automatica via CriptoYa)
+- Registrar ventas de criptomonedas para un cliente (cotizacion automatica + validacion de saldo del cliente)
+- Historial de movimientos por cliente
 - Ver, editar y eliminar transacciones
-- Analisis de cartera con precios actuales
+- Analisis de la cartera de cada cliente con precios actuales
 - Base de datos persistente (SQL Server)
 
 ## Autor
