@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddScoped<ITransaccionService, TransaccionService>();
 builder.Services.AddScoped<ICarteraService, CarteraService>();
+builder.Services.AddScoped<IClienteService, ClienteService>();
 builder.Services.AddHttpClient<ICryptoPriceService, CryptoPriceService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

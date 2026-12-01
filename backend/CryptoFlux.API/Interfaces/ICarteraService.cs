@@ -4,5 +4,5 @@ namespace CryptoFlux.API.Interfaces;
 
 public interface ICarteraService
 {
-    Task<CarteraResponseDto> ObtenerCarteraAsync();
+    Task<CarteraResponseDto> ObtenerCarteraAsync(int? clienteId);
 }

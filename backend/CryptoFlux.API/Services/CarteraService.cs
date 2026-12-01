@@ -16,9 +16,14 @@ public class CarteraService : ICarteraService
         _priceService = priceService;
     }
 
-    public async Task<CarteraResponseDto> ObtenerCarteraAsync()
+    public async Task<CarteraResponseDto> ObtenerCarteraAsync(int? clienteId)
     {
-        var transacciones = await _context.Transacciones.ToListAsync();
+        var query = _context.Transacciones.AsQueryable();
+
+        if (clienteId.HasValue)
+            query = query.Where(t => t.ClienteId == clienteId);
+
+        var transacciones = await query.ToListAsync();
 
         var holdings = new Dictionary<string, decimal>();
 

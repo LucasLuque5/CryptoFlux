@@ -20,9 +20,14 @@ public class TransaccionService : ITransaccionService
         _priceService = priceService;
     }
 
-    public async Task<IEnumerable<TransaccionResponseDto>> GetAllAsync()
+    public async Task<IEnumerable<TransaccionResponseDto>> GetAllAsync(int? clienteId)
     {
-        var transacciones = await _context.Transacciones
+        var query = _context.Transacciones.AsQueryable();
+
+        if (clienteId.HasValue)
+            query = query.Where(t => t.ClienteId == clienteId);
+
+        var transacciones = await query
             .OrderByDescending(t => t.DateTime)
             .ToListAsync();
 
@@ -40,13 +45,14 @@ public class TransaccionService : ITransaccionService
     public async Task<TransaccionResponseDto> CreateAsync(TransaccionRequestDto dto)
     {
         Validar(dto.CryptoCode, dto.Action, dto.CryptoAmount, dto.DateTime);
+        await ValidarClienteAsync(dto.ClienteId);
 
         if (dto.Action == "sale")
         {
-            var saldo = await ObtenerSaldoAsync(dto.CryptoCode);
+            var saldo = await ObtenerSaldoAsync(dto.ClienteId, dto.CryptoCode);
             if (dto.CryptoAmount > saldo)
                 throw new InvalidOperationException(
-                    $"Saldo insuficiente. Tenes {saldo} {dto.CryptoCode.ToUpper()} y queres vender {dto.CryptoAmount}.");
+                    $"Saldo insuficiente. El cliente tiene {saldo} {dto.CryptoCode.ToUpper()} y quiere vender {dto.CryptoAmount}.");
         }
 
         var cotizacion = await _priceService.GetQuoteAsync(dto.CryptoCode);
@@ -57,6 +63,7 @@ public class TransaccionService : ITransaccionService
 
         var transaccion = new Transaccion
         {
+            ClienteId = dto.ClienteId,
             CryptoCode = dto.CryptoCode,
             Action = dto.Action,
             CryptoAmount = dto.CryptoAmount,
@@ -75,6 +82,7 @@ public class TransaccionService : ITransaccionService
         var transaccion = await _context.Transacciones.FindAsync(id);
         if (transaccion == null) return false;
 
+        transaccion.ClienteId = dto.ClienteId ?? transaccion.ClienteId;
         transaccion.CryptoCode = dto.CryptoCode ?? transaccion.CryptoCode;
         transaccion.Action = dto.Action ?? transaccion.Action;
         transaccion.CryptoAmount = dto.CryptoAmount ?? transaccion.CryptoAmount;
@@ -82,6 +90,7 @@ public class TransaccionService : ITransaccionService
         transaccion.DateTime = dto.DateTime ?? transaccion.DateTime;
 
         Validar(transaccion.CryptoCode, transaccion.Action, transaccion.CryptoAmount, transaccion.DateTime);
+        await ValidarClienteAsync(transaccion.ClienteId);
 
         await _context.SaveChangesAsync();
         return true;
@@ -112,14 +121,21 @@ public class TransaccionService : ITransaccionService
             throw new InvalidOperationException("La fecha es obligatoria.");
     }
 
-    private async Task<decimal> ObtenerSaldoAsync(string cryptoCode)
+    private async Task ValidarClienteAsync(int clienteId)
+    {
+        var existe = await _context.Clientes.AnyAsync(c => c.Id == clienteId);
+        if (!existe)
+            throw new InvalidOperationException("El cliente no existe.");
+    }
+
+    private async Task<decimal> ObtenerSaldoAsync(int clienteId, string cryptoCode)
     {
         var compras = await _context.Transacciones
-            .Where(t => t.CryptoCode == cryptoCode && t.Action == "purchase")
+            .Where(t => t.ClienteId == clienteId && t.CryptoCode == cryptoCode && t.Action == "purchase")
             .SumAsync(t => t.CryptoAmount);
 
         var ventas = await _context.Transacciones
-            .Where(t => t.CryptoCode == cryptoCode && t.Action == "sale")
+            .Where(t => t.ClienteId == clienteId && t.CryptoCode == cryptoCode && t.Action == "sale")
             .SumAsync(t => t.CryptoAmount);
 
         return compras - ventas;
@@ -130,6 +146,7 @@ public class TransaccionService : ITransaccionService
         return new TransaccionResponseDto
         {
             Id = t.Id,
+            ClienteId = t.ClienteId,
             CryptoCode = t.CryptoCode,
             Action = t.Action,
             CryptoAmount = t.CryptoAmount,

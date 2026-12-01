@@ -16,9 +16,9 @@ public class TransaccionesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<TransaccionResponseDto>>> GetAll()
+    public async Task<ActionResult<IEnumerable<TransaccionResponseDto>>> GetAll([FromQuery] int? clienteId)
     {
-        var transacciones = await _service.GetAllAsync();
+        var transacciones = await _service.GetAllAsync(clienteId);
         return Ok(transacciones);
     }
 

@@ -9,6 +9,6 @@ namespace CryptoFlux.API.Data
         {
         }
         public DbSet<Transaccion> Transacciones { get; set; }
-
+        public DbSet<Cliente> Clientes { get; set; }
     }
 }
