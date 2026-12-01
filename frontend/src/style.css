@@ -150,6 +150,21 @@ select:focus, input:focus {
   border-color: var(--primary);
 }
 
+.filtro {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtro select {
+  flex: 1;
+}
+
+.filtro .btn-primario {
+  flex: none;
+  padding: 0.7rem 1.5rem;
+}
+
 .acciones {
   display: flex;
   gap: 0.75rem;

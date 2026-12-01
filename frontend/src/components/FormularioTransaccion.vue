@@ -1,6 +1,6 @@
 <script setup>
-import { reactive, ref } from 'vue'
-import { transaccionesApi } from '../Services/api.js'
+import { reactive, ref, onMounted } from 'vue'
+import { clientesApi, transaccionesApi } from '../Services/api.js'
 
 const props = defineProps({
   accion: { type: String, required: true }
@@ -9,7 +9,10 @@ const props = defineProps({
 const esCompra = props.accion === 'purchase'
 const titulo = esCompra ? 'Registrar Compra' : 'Registrar Venta'
 
+const clientes = ref([])
+
 const form = reactive({
+  clienteId: '',
   cripto: '',
   cantidad: null,
   fecha: ''
@@ -23,20 +26,32 @@ function mostrarMensaje(texto, tipo) {
   tipoMensaje.value = tipo
 }
 
+onMounted(async () => {
+  try {
+    const response = await clientesApi.getAll()
+    clientes.value = response.data
+  } catch (error) {
+    mostrarMensaje('Error al cargar los clientes.', 'error')
+    console.error(error)
+  }
+})
+
 async function enviarFormulario() {
-  if (!form.cripto || !form.fecha || !form.cantidad || form.cantidad <= 0) {
+  if (!form.clienteId || !form.cripto || !form.fecha || !form.cantidad || form.cantidad <= 0) {
     mostrarMensaje('Completa todos los campos. La cantidad debe ser mayor a 0.', 'error')
     return
   }
 
   try {
     await transaccionesApi.create({
+      clienteId: form.clienteId,
       cryptoCode: form.cripto,
       action: props.accion,
       cryptoAmount: form.cantidad,
       dateTime: form.fecha
     })
     mostrarMensaje(esCompra ? 'Compra registrada correctamente.' : 'Venta registrada correctamente.', 'exito')
+    form.clienteId = ''
     form.cripto = ''
     form.cantidad = null
     form.fecha = ''
@@ -59,6 +74,14 @@ async function enviarFormulario() {
       </div>
 
       <form @submit.prevent="enviarFormulario" class="form">
+        <div class="field">
+          <label>Cliente</label>
+          <select v-model="form.clienteId">
+            <option value="">Seleccionar cliente</option>
+            <option v-for="cliente in clientes" :key="cliente.id" :value="cliente.id">{{ cliente.nombre }}</option>
+          </select>
+        </div>
+
         <div class="field">
           <label>Criptomoneda</label>
           <select v-model="form.cripto">

@@ -1,15 +1,34 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { carteraApi } from '../Services/api.js'
+import { carteraApi, clientesApi } from '../Services/api.js'
 import { formatearMoneda } from '../utils/formato.js'
 
+const clientes = ref([])
+const clienteId = ref('')
 const cartera = ref(null)
-const cargando = ref(true)
+const cargando = ref(false)
 const error = ref(null)
 
 onMounted(async () => {
   try {
-    const response = await carteraApi.obtener()
+    const response = await clientesApi.getAll()
+    clientes.value = response.data
+  } catch (e) {
+    error.value = 'Error al cargar los clientes.'
+    console.error(e)
+  }
+})
+
+async function analizar() {
+  if (!clienteId.value) {
+    error.value = 'Selecciona un cliente.'
+    return
+  }
+
+  error.value = null
+  cargando.value = true
+  try {
+    const response = await carteraApi.obtener(clienteId.value)
     cartera.value = response.data
   } catch (e) {
     error.value = 'Error al cargar los datos de la cartera.'
@@ -17,7 +36,7 @@ onMounted(async () => {
   } finally {
     cargando.value = false
   }
-})
+}
 
 function formatearCantidad(cantidad) {
   return new Intl.NumberFormat('es-AR', {
@@ -51,6 +70,14 @@ function colorCripto(codigo) {
       <h2>Analisis de Cartera</h2>
     </div>
 
+    <div class="filtro">
+      <select v-model="clienteId">
+        <option value="">Seleccionar cliente</option>
+        <option v-for="cliente in clientes" :key="cliente.id" :value="cliente.id">{{ cliente.nombre }}</option>
+      </select>
+      <button class="btn-primario" @click="analizar">Analizar</button>
+    </div>
+
     <div v-if="cargando" class="state">
       <div class="spinner"></div>
       <p>Cargando datos de la cartera...</p>
@@ -60,8 +87,12 @@ function colorCripto(codigo) {
       <p>{{ error }}</p>
     </div>
 
-    <div v-else-if="cartera && cartera.criptomonedas.length === 0" class="state empty">
-      <p>No tenes criptomonedas en tu cartera</p>
+    <div v-else-if="!cartera" class="state">
+      <p>Selecciona un cliente y toca Analizar para ver su cartera</p>
+    </div>
+
+    <div v-else-if="cartera.criptomonedas.length === 0" class="state empty">
+      <p>Este cliente no tiene criptomonedas en su cartera</p>
       <RouterLink to="/compra" class="btn-link">Registrar primera compra</RouterLink>
     </div>
 

@@ -1,18 +1,23 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { transaccionesApi } from '../Services/api.js'
+import { clientesApi, transaccionesApi } from '../Services/api.js'
 import { formatearFecha, formatearMoneda } from '../utils/formato.js'
 
 const route = useRoute()
 const router = useRouter()
 const transaccion = ref(null)
+const nombreCliente = ref('')
 const error = ref('')
 
 onMounted(async () => {
   try {
     const response = await transaccionesApi.getById(route.params.id)
     transaccion.value = response.data
+
+    const clientesResponse = await clientesApi.getAll()
+    const cliente = clientesResponse.data.find(c => c.id === transaccion.value.clienteId)
+    nombreCliente.value = cliente ? cliente.nombre : 'Sin cliente'
   } catch (e) {
     error.value = 'Error al cargar la transaccion.'
     console.error(e)
@@ -38,6 +43,10 @@ onMounted(async () => {
         </div>
 
         <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Cliente</span>
+            <span class="detail-value">{{ nombreCliente }}</span>
+          </div>
           <div class="detail-item">
             <span class="detail-label">Criptomoneda</span>
             <span class="detail-value crypto">{{ transaccion.cryptoCode.toUpperCase() }}</span>

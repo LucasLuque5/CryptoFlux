@@ -1,12 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { transaccionesApi } from '../Services/api.js'
+import { clientesApi, transaccionesApi } from '../Services/api.js'
 
 const route = useRoute()
 const router = useRouter()
 
+const clientes = ref([])
+
 const form = ref({
+  clienteId: '',
   cryptoCode: '',
   action: '',
   cryptoAmount: null,
@@ -18,9 +21,13 @@ const error = ref('')
 
 onMounted(async () => {
   try {
+    const clientesResponse = await clientesApi.getAll()
+    clientes.value = clientesResponse.data
+
     const response = await transaccionesApi.getById(route.params.id)
     const t = response.data
     form.value = {
+      clienteId: t.clienteId,
       cryptoCode: t.cryptoCode,
       action: t.action,
       cryptoAmount: t.cryptoAmount,
@@ -56,6 +63,13 @@ async function guardarCambios() {
       </div>
 
       <form @submit.prevent="guardarCambios" class="form">
+        <div class="field">
+          <label>Cliente</label>
+          <select v-model="form.clienteId">
+            <option v-for="cliente in clientes" :key="cliente.id" :value="cliente.id">{{ cliente.nombre }}</option>
+          </select>
+        </div>
+
         <div class="field">
           <label>Tipo</label>
           <select v-model="form.action">
